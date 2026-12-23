@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Daily Spend</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Spend">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#EEF3F1">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1716">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F1;--card:#fff;--ink:#14201F;--mute:#5E6F6C;--line:#D5E0DC;--brand:#0F4C4A;--onbrand:#fff;--warn:#B5483A;--amtc:#C2410C;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1716;--card:#16231F;--ink:#E6F0ED;--mute:#93A8A3;--line:#27403A;--brand:#5CC2B5;--onbrand:#06201D;--warn:#E5806F;--amtc:#FFB067;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:block;padding:10px 14px;border-bottom:1px solid var(--line)}
+header button{background:var(--brand);color:var(--onbrand);border:0;border-radius:10px;height:40px;padding:0 16px;font:inherit;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:9px}
+header h1{font-size:18px;margin:8px 0 0}
+main{max-width:520px;margin:0 auto;padding:12px 14px 40px}
+section{display:none}section.on{display:block}
+h2{font-size:15px;margin:18px 0 8px}
+.sub{color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:19px}.stat span{font-size:13px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px}
+input#amt{font-size:26px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:8px 13px;font:inherit;font-size:14px}
+.chip.on{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+.go{width:100%;margin-top:14px;background:var(--brand);color:var(--onbrand);border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:16px}
+.go.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:8px;font-weight:500}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.panel>.row:first-child,.panel>div>.row:first-child{border-top:0}
+.ic{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}.ic.del{color:var(--warn)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.grow{flex:1;min-width:0}.grow small{display:block;color:var(--mute);font-size:12.5px}
+.amt{font-weight:700;white-space:nowrap;text-align:right}
+.day{display:flex;justify-content:space-between;margin:16px 0 4px;font-weight:700;font-size:14px}
+.link{background:none;border:0;color:var(--brand);font:inherit;font-size:13px;padding:4px 0;text-decoration:underline}
+.warn{color:var(--warn)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dh{text-align:center;font-size:12px;color:var(--mute);padding:4px 0}
+.cd{width:100%;min-width:0;min-height:74px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 1px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font:inherit}
+.cd b{font-size:10px;font-weight:500;align-self:flex-start;padding-left:4px;color:var(--mute)}.cd i{font-style:normal;font-size:20px;font-weight:800;letter-spacing:-1.2px;color:var(--amtc);line-height:1}
+.cd.has{background:color-mix(in srgb,var(--brand) 16%,var(--card))}
+.cd.tdy b{color:var(--brand);font-weight:700;text-decoration:underline}
+.cd.sel{outline:2px solid var(--brand)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:40px;height:40px;font-size:18px}
+#modal,#drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:9}
+#modal.show{display:flex;align-items:flex-end;justify-content:center}
+#drawer.show{display:block}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+#drawer nav{background:var(--card);width:78%;max-width:320px;height:100%;padding:calc(20px + env(safe-area-inset-top,0px)) 14px}
+#drawer nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;padding:14px 10px;border-radius:10px}
+#drawer nav button.on{background:var(--bg);font-weight:700;color:var(--brand)}
+.two{display:flex;gap:8px;margin-top:12px}.two button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700}
+.two button.p{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+.neo{background:radial-gradient(900px 420px at 15% -5%,#12406655,transparent),radial-gradient(700px 400px at 100% 100%,#5b1d8a44,transparent),linear-gradient(160deg,#050B14,#0A1626 60%,#0B1020);border:1px solid #17304a;border-radius:20px;padding:12px;color:#DDF6FF;box-shadow:0 0 30px #00e5ff14}
+.neo .nav button{background:#0b1b2b;border-color:#1b3a57;color:#9be9ff}.neo .nav b{color:#9be9ff;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.neo .glass{background:rgba(255,255,255,.04);border:1px solid rgba(0,229,255,.18);border-radius:16px;padding:12px;box-shadow:0 0 18px rgba(0,229,255,.06) inset}
+.neo small{color:#7fb7cc;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.kp .glass b{display:block;font-size:16px;margin-top:3px;color:#fff;text-shadow:0 0 8px #00e5ff88}
+.neo h3{margin:16px 2px 8px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#00E5FF;text-shadow:0 0 8px #00e5ff99}
+.lg{margin-bottom:12px}.lg b small{margin-left:4px;color:#9be9ff}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.lb{height:7px;border-radius:4px;background:#12304a;margin-top:6px;overflow:hidden}.lb i{display:block;height:100%;border-radius:4px}
+.neo .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.neo .tile{text-align:left;background:rgba(255,255,255,.04);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:14px;padding:10px;color:#fff;font:inherit;box-shadow:0 0 14px color-mix(in srgb,var(--c) 18%,transparent);min-width:0}
+.neo .tile .tn{display:block;font-size:13px;color:#cfefff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neo .tile b{display:block;font-size:15px;margin:4px 0 2px;text-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent)}
+.neo .mrow{cursor:pointer;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.neo .mrow:first-child{border-top:0}
+.neo .mt{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.neo .mt b{color:#fff;font-size:14px}
+header button.ws{background:transparent;color:var(--brand);border:1.5px solid var(--brand);margin-left:8px;padding:0 12px;font-weight:600;font-size:14px}
+.sheet{max-height:92vh;overflow:auto}
+[hidden]{display:none!important}
+#drawer nav{overflow:auto}#drawer hr{border:0;border-top:1px solid var(--line);margin:10px}
+#gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+.gbox{width:100%;max-width:380px;text-align:center}.gbox img{width:76px;height:76px;border-radius:18px}
+.gbox h1{font-size:24px;margin:14px 0 4px}.gbox form{text-align:left;margin-top:16px}
+.gbox input{font-size:18px}#g-otp{font-size:28px;font-weight:700;letter-spacing:.3em;text-align:center}
+#g-msg{min-height:1.4em;margin-top:14px}.go:disabled{opacity:.6}
+button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#ioshelp{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.bdg{background:#C2410C;color:#fff;border-radius:12px;min-width:22px;padding:0 6px;font-size:13px;font-weight:700;line-height:22px;text-align:center;display:inline-block}
+#fview{max-width:520px;margin:0 auto;padding:14px 14px 40px}#fview h1{font-size:22px;margin:0}
+#fmodal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9;display:flex;align-items:flex-end;justify-content:center}
+</style></head><body>
+<div id="gate" hidden><div class="gbox">
+ <img src="icon-192.png" alt=""><h1 id="g-name">Daily Spend</h1><div class="sub">Sign in to continue</div>
+ <div id="g-wait" class="sub" style="margin-top:20px">Connecting…</div>
+ <form id="g-email" hidden><label for="g-mail">Your email</label><input id="g-mail" type="email" autocomplete="email" required><button class="go">Email me a code</button></form>
+ <form id="g-code" hidden><div class="sub" id="g-sent"></div><label for="g-otp">Code</label><input id="g-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><button class="go">Sign in</button><button type="button" class="go alt" id="g-back">Use another email or get a new code</button></form>
+ <form id="g-password" hidden><label for="g-pw">Password</label><input id="g-pw" type="password" autocomplete="current-password" required><button class="go">Sign in</button><button type="button" class="go alt" id="g-asfriend">I am a friend: email me a code</button></form>
+  <form id="g-retry" hidden><button class="go">Try again</button></form>
+ <div id="g-msg" class="sub" role="status"></div>
+ <button class="link" data-install hidden>Install on home screen</button>
+</div></div>
+<div id="app" hidden>
+<header><button id="menu" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l8-1.1v7H3zM12.5 4.2L21 3v8.4h-8.5zM3 12.6h8v7l-8-1.1zM12.5 12.6H21V21l-8.5-1.2z"/></svg>Menu<span id="bdg" class="bdg" hidden></span></button><button id="wsb" class="ws" aria-label="Switch menu"></button><h1 id="ttl">Calendar</h1><div class="sub" id="sync" style="font-size:12px"></div></header>
+<main>
+<section id="s-add">
+ <div class="panel">
+  <div class="sub" id="mode">New spend</div>
+  <label for="amt">Amount paid</label><input id="amt" type="number" inputmode="decimal" placeholder="0">
+  <label>Type</label><div class="chips" id="cats"></div>
+  <div id="owt" style="display:none"><label>Which spend type was this for?</label><div class="chips" id="owc"></div></div>
+  <label for="note">Note</label><input id="note" placeholder="e.g. Auto to office" list="notelist" autocomplete="off"><datalist id="notelist"></datalist>
+  <div id="spw"><label>Split with friends?</label>
+  <div class="chips" id="splits"><button class="chip" data-v="0">Ask me later</button><button class="chip" data-v="1">No</button><button class="chip" data-v="2">Yes</button></div></div>
+  <div id="ppl"><label>Which friends?</label><div id="pick"></div></div>
+  <label for="date">Date</label><input id="date" type="date">
+  <button class="go" id="add">Save spend</button>
+  <button class="go alt" id="cancel" style="display:none">Cancel edit</button>
+  <button class="go alt" id="mvbtn" style="display:none">Move to another menu</button>
+  <button class="go alt warn" id="del" style="display:none">Delete this spend</button>
+ </div>
+ <h2>Daily habit</h2>
+ <div class="panel"><div class="sub">Tip: set a daily alarm on your phone so you update your spends regularly.</div></div>
+</section>
+<section id="s-cal">
+ <div class="nav"><button id="pm">‹</button><b id="mt"></b><button id="nm">›</button></div>
+ <div class="cal" id="grid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px"></div><div class="sub" id="calnote" style="margin-top:6px"></div>
+ <div class="stats" id="stats"></div>
+ <div class="day"><span id="dl"></span><span id="dt"></span></div><div class="panel" id="dlist"></div>
+</section>
+<section id="s-fr">
+ <div class="sub">Tap a friend to see every split with them and mark money received.</div>
+ <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b id="ftot" style="font-size:17px">0</b><span>Spent on friends</span></div><div class="stat"><b id="fret" style="font-size:17px;color:#1B7F3B">0</b><span>Returned back</span></div><div class="stat"><b id="tobe" class="warn" style="font-size:17px">0</b><span>Still owe me</span></div></div>
+ <div class="stats"><div class="stat"><b id="st-owe" style="font-size:17px">0</b><span>I owe friends</span></div><div class="stat"><b id="st-bal" style="font-size:17px">0</b><span id="st-bl">Net balance</span></div></div>
+ <div class="panel" id="frs" style="margin-top:8px"></div>
+ <div style="display:flex;gap:6px;margin-top:10px"><input id="fnew" placeholder="Add a friend’s name"><button class="chip" id="fadd">Add</button></div>
+</section>
+<section id="s-dash"><div class="neo"><div id="dbody"></div></div></section>
+<section id="s-hist"><input id="hs" type="search" placeholder="Search history: note, type, friend, amount, date" style="margin-bottom:6px"><div class="panel" id="hcnt" style="margin-bottom:8px;padding:10px 12px"></div><div id="hist"></div></section>
+<section id="s-appr"><div class="sub" style="margin-bottom:10px">Nothing here counts in your spends or balances until you approve it.</div><div id="appr"></div></section>
+<section id="s-data"><h2>Where my data is</h2><div class="panel" id="dfile"></div><h2>Who can sign in</h2><div class="panel" id="dacc"></div></section>
+<section id="s-type"><div class="chips" id="tchips"></div><div class="day"><span id="tl"></span><span id="tt"></span></div><div id="tlist"></div></section>
+</main>
+<div id="drawer"><nav>
+ <button data-v="add">1.  Add spend</button><button data-v="cal">2.  Calendar</button><button data-v="fr">3.  Friends list &amp; splits</button><button data-v="hist">4.  Payment history</button><button data-v="type">5.  Type-wise spend</button><button data-v="dash">6.  Dashboard</button><button data-v="appr">7.  Approvals <span id="bdg2" class="bdg" hidden style="pointer-events:none"></span></button><button data-v="data">8.  My data &amp; access</button>
+ <hr><button data-install hidden>Install on home screen</button><button id="d-out">Sign out</button><button id="d-all">Sign out on all devices</button>
+</nav></div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+</div>
+<div id="fview" hidden></div><div id="fmodal" hidden><div class="sheet" id="fsheet"></div></div>
+<div id="ioshelp" hidden><div class="sheet"><b>Add to your home screen</b><ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><button class="go">Got it</button></div></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="friend.js"></script>
+<script src="auth.js"></script>
+</body></html>
